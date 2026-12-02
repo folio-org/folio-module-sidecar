@@ -1,3 +1,7 @@
+## Version `v3.0.24` (03.12.2026)
+### Changes:
+* Bump quarkus platform version to 3.40.1.2 ([MODSIDECAR-246](https://folio-org.atlassian.net/browse/MODSIDECAR-246))
+
 ## Version `v3.0.23` (23.11.2026)
 ### Changes:
 * Bump quarkus platform version to 3.40.1.1 ([MODSIDECAR-240](https://folio-org.atlassian.net/browse/MODSIDECAR-240))
