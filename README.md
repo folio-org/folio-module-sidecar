@@ -538,6 +538,26 @@ The sidecar cannot transparently retry egress requests for two reasons:
   service-client credentials in Keycloak). Surfacing the failure as a `503` keeps retry logic and
   backoff strategy under the caller's control.
 
+## Gateway Header Routing: Behavior and Limitations
+
+**Mixed-version compatibility**
+
+When a request passes through an older sidecar version, the x-okapi-egress-use-gateway header
+is not stripped and may propagate one additional hop beyond its intended destination. This
+behavior is accepted because Kong is updated before the module makes its own tenant API call.
+Consequently, only additional calls are routed through Kong, without changing the intended
+routing behavior.
+
+**Routing scope and entitlement checks**
+
+The gateway header routing applies only to the initial egress request. In an A → B → C call
+chain, the B → C request uses normal sidecar routing rather than being forced through Kong.
+
+The sidecar's entitlement check remains the authorization safeguard. If a tenant check fails,
+the sidecar re-fetches entitlement information and retries the check. This mechanism provides
+a safety net, subject to the limitations described in A8: 
+https://folio-org.atlassian.net/wiki/spaces/FOLIJET/pages/2463694893/Entitlement+Sequencing+Event+Gating+and+Entitlement-Time+Routing.
+
 ## Module Entitlement Endpoint
 
 The sidecar exposes a lightweight operational endpoint that allows the co-located module to query which tenants are currently entitled for it:
