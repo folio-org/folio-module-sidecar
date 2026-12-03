@@ -23,6 +23,7 @@
 * Optimize tenant-scoped egress bootstrap: shared route tables, in-place discovery updates, limited concurrency, paged entitlements ([MGRAPPS-127](https://folio-org.atlassian.net/browse/MGRAPPS-127))
 * Publish a sidecar module descriptor and app-sidecar application descriptor ([MODSIDECAR-230](https://folio-org.atlassian.net/browse/MODSIDECAR-230))
 * Route egress calls to Kong when x-okapi-egress-use-gateway is true ([MODSIDECAR-238](https://folio-org.atlassian.net/browse/MODSIDECAR-238))
+* Bump quarkus from 3.40.1.2 to 3.40.2 fix vulns ([MODSIDECAR-247](https://folio-org.atlassian.net/browse/MODSIDECAR-247))
 
 ## Version `v4.0.0` (16.04.2026)
 ### Changes:
