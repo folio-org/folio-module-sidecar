@@ -108,6 +108,69 @@ class GatewayHeaderRoutingIT {
     );
   }
 
+  @Test
+  void handleEgressRequest_positive_gatewayHeaderAbsent() {
+    TestUtils.givenJson()
+      .header(OkapiHeaders.TENANT, TestConstants.TENANT_NAME)
+      .header(TestConstants.SIDECAR_SIGNATURE_HEADER, "test-signature")
+      .header(OkapiHeaders.AUTHORIZATION, "Bearer " + authToken)
+      .header(OkapiHeaders.TOKEN, USER_TOKEN)
+      .body("{\"name\":\"entity\",\"description\":\"An entity description\"}")
+      .post("/bar/entities")
+      .then()
+      .log().ifValidationFails(LogDetail.ALL)
+      .assertThat()
+      .statusCode(is(SC_CREATED))
+      .contentType(is(APPLICATION_JSON))
+      .body(
+        "id", is("d747fc05-736e-494f-9b25-205c90d9d79a"),
+        "name", is("entity"),
+        "description", is("An entity description")
+      );
+
+    // The request follows the normal egress route.
+    wireMockServer.verify(
+      1,
+      postRequestedFor(urlPathEqualTo("/bar/entities"))
+        .withoutHeader(GATEWAY_HEADER)
+    );
+  }
+
+  @Test
+  void handleEgressRequest_negative_gatewayAuthorizationDenied() {
+    var denialBody = "{\"error\":\"Forbidden\",\"message\":\"Tenant access denied\"}";
+
+    var denialStub = wireMockServer.stubFor(
+      com.github.tomakehurst.wiremock.client.WireMock.post(
+          urlPathEqualTo("/bar/entities"))
+        .willReturn(
+          com.github.tomakehurst.wiremock.client.WireMock.aResponse()
+            .withStatus(403)
+            .withHeader("Content-Type", APPLICATION_JSON)
+            .withBody(denialBody)
+        )
+    );
+
+    try {
+      TestUtils.givenJson()
+        .header(OkapiHeaders.TENANT, TestConstants.TENANT_NAME)
+        .header(OkapiHeaders.AUTHORIZATION, "Bearer " + authToken)
+        .header(OkapiHeaders.TOKEN, USER_TOKEN)
+        .header(GATEWAY_HEADER, "true")
+        .body("{\"name\":\"entity\",\"description\":\"An entity description\"}")
+        .post("/bar/entities")
+        .then()
+        .log().ifValidationFails(LogDetail.ALL)
+        .assertThat()
+        .statusCode(403)
+        .contentType(is(APPLICATION_JSON))
+        .body("error", is("Forbidden"))
+        .body("message", is("Tenant access denied"));
+    } finally {
+      wireMockServer.removeStub(denialStub);
+    }
+  }
+
   public static final class GatewayHeaderTestProfile
     extends CommonIntegrationTestProfile {
 
