@@ -36,6 +36,7 @@ import org.folio.sidecar.service.routing.handler.TraceHeadersHandler;
 import org.folio.sidecar.service.routing.lookup.DiscoveryCacheFactory;
 import org.folio.sidecar.service.routing.lookup.DiscoveryCacheUpdator;
 import org.folio.sidecar.service.routing.lookup.DynamicRoutingLookup;
+import org.folio.sidecar.service.routing.lookup.GatewayHeaderRoutingLookup;
 import org.folio.sidecar.service.routing.lookup.GatewayRoutingLookup;
 import org.folio.sidecar.service.routing.lookup.RoutingLookup;
 
@@ -61,6 +62,7 @@ public class RoutingConfiguration {
   public ChainedHandler chainedHandler(
     @Named("moduleEntitlementHandler") Instance<ChainedHandler> moduleEntitlementHandler,
     @Named("basicIngressHandler") ChainedHandler ingressHandler,
+    @Named("gatewayHeaderEgressHandler") Instance<ChainedHandler> gatewayHeaderEgressHandler,
     @Named("basicEgressHandler") ChainedHandler egressHandler,
     @Named("dynamicEgressHandler") Instance<ChainedHandler> dynamicEgressHandler,
     @Named("gatewayEgressHandler") Instance<ChainedHandler> gatewayEgressHandler,
@@ -71,6 +73,10 @@ public class RoutingConfiguration {
       // put module entitlement handler in front of ingress handler
       handler = moduleEntitlementHandler.get().next(handler);
       log.debug("Module entitlement handler added to the handlers chain");
+    }
+
+    if (gatewayHeaderEgressHandler.isResolvable()) {
+      handler = handler.next(gatewayHeaderEgressHandler.get());
     }
 
     handler = handler.next(egressHandler);
@@ -183,6 +189,24 @@ public class RoutingConfiguration {
     @LookupIfProperty(name = "routing.forward-to-gateway.enabled", stringValue = "true")
     public ChainedHandler gatewayEgressHandler(@Named("gatewayLookup") RoutingLookup lookup,
       @Named("egressRequestHandler") RoutingEntryHandler handler, PathProcessor pathProcessor) {
+      return new RoutingHandlerWithLookup(lookup, handler, pathProcessor);
+    }
+
+    @Named("gatewayHeaderLookup")
+    @ApplicationScoped
+    public RoutingLookup gatewayHeaderRoutingLookup(
+      @ConfigProperty(name = "routing.forward-to-gateway.destination") String gatewayDestination,
+      SidecarProperties sidecarProperties) {
+      return new GatewayHeaderRoutingLookup(gatewayDestination, sidecarProperties);
+    }
+
+    @Named
+    @ApplicationScoped
+    @LookupIfProperty(name = "routing.forward-to-gateway.enabled", stringValue = "true")
+    public ChainedHandler gatewayHeaderEgressHandler(
+      @Named("gatewayHeaderLookup") RoutingLookup lookup,
+      @Named("egressRequestHandler") RoutingEntryHandler handler,
+      PathProcessor pathProcessor) {
       return new RoutingHandlerWithLookup(lookup, handler, pathProcessor);
     }
   }
