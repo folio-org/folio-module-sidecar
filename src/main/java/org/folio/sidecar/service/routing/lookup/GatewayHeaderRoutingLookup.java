@@ -24,7 +24,8 @@ public class GatewayHeaderRoutingLookup extends GatewayRoutingLookup {
     if (!hasHeaderWithExactValue(rc, EGRESS_USE_GATEWAY_HEADER, "true")) {
       return succeededFuture(Optional.empty());
     }
-
+    log.info("Routing request through gateway because {} header is set to true",
+      EGRESS_USE_GATEWAY_HEADER);
     return super.lookupRoute(path, rc);
   }
 }
