@@ -29,7 +29,6 @@ public class ResultList<T> {
    */
   private List<T> records = Collections.emptyList();
 
-
   /**
    * Sets the paged result of generic records to the result field. Used by jackon parser.
    *

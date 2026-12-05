@@ -4,9 +4,9 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import io.vertx.core.Handler;
+import io.vertx.core.MultiMap;
 import io.vertx.core.http.HttpMethod;
 import io.vertx.core.http.HttpServerRequest;
-import io.vertx.core.http.impl.headers.HeadersMultiMap;
 import io.vertx.ext.web.RoutingContext;
 import java.util.List;
 import java.util.Set;
@@ -27,7 +27,7 @@ class TraceHeadersHandlerTest {
   @Test
   void handle_positive_pathMatchedAndLoggingEnabled() {
     var paths = Set.of("/test");
-    var headers = new HeadersMultiMap();
+    var headers = MultiMap.caseInsensitiveMultiMap();
 
     when(routingContext.request()).thenReturn(request);
     when(request.path()).thenReturn("/test/endpoint");
@@ -58,7 +58,7 @@ class TraceHeadersHandlerTest {
 
   @Test
   void handle_positive_emptyPaths() {
-    var headers = new HeadersMultiMap();
+    var headers = MultiMap.caseInsensitiveMultiMap();
 
     when(routingContext.request()).thenReturn(request);
     when(request.path()).thenReturn("/any/path");
@@ -90,7 +90,7 @@ class TraceHeadersHandlerTest {
   @Test
   void handle_positive_caseInsensitiveMatch() {
     var paths = Set.of("/Test");
-    var headers = new HeadersMultiMap();
+    var headers = MultiMap.caseInsensitiveMultiMap();
 
     when(routingContext.request()).thenReturn(request);
     when(request.path()).thenReturn("/test/endpoint");

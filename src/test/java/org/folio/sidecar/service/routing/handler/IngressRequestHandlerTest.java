@@ -12,9 +12,9 @@ import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 
 import io.quarkus.security.ForbiddenException;
+import io.vertx.core.MultiMap;
 import io.vertx.core.http.HttpMethod;
 import io.vertx.core.http.HttpServerRequest;
-import io.vertx.core.http.impl.headers.HeadersMultiMap;
 import io.vertx.ext.web.RoutingContext;
 import java.util.function.Consumer;
 import org.folio.sidecar.configuration.properties.ModuleProperties;
@@ -56,7 +56,7 @@ class IngressRequestHandlerTest {
 
   @Test
   void handle_positive() {
-    var headers = new HeadersMultiMap();
+    var headers = MultiMap.caseInsensitiveMultiMap();
     var routingPath = "/foo/entities";
     var routingContext = routingContext(rc -> {
       when(rc.request().path()).thenReturn("/foo/entities");

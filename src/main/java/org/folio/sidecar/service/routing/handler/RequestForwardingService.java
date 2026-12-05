@@ -21,7 +21,6 @@ import io.vertx.core.http.HttpMethod;
 import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.http.HttpServerResponse;
 import io.vertx.core.http.RequestOptions;
-import io.vertx.core.http.impl.headers.HeadersMultiMap;
 import io.vertx.ext.web.RoutingContext;
 import io.vertx.ext.web.client.HttpResponse;
 import jakarta.enterprise.context.ApplicationScoped;
@@ -216,7 +215,7 @@ public class RequestForwardingService {
    * @return filtered headers
    */
   private static MultiMap filterHeaders(HttpServerRequest request) {
-    var headers = new HeadersMultiMap().setAll(request.headers());
+    var headers = MultiMap.caseInsensitiveMultiMap().setAll(request.headers());
 
     /*
      * This is used as a workaround to prevent errors with installing modules on a tenant.
