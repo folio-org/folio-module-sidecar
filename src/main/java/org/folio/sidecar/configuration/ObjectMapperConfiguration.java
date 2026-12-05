@@ -12,7 +12,6 @@ import jakarta.enterprise.inject.Produces;
 import jakarta.inject.Named;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
-import tools.jackson.databind.ObjectMapper;
 import tools.jackson.databind.json.JsonMapper;
 
 @Log4j2
@@ -23,7 +22,7 @@ public class ObjectMapperConfiguration {
   @Produces
   @ApplicationScoped
   @Named("objectMapper")
-  public ObjectMapper objectMapper() {
+  public JsonMapper objectMapper() {
     return JsonMapper.builder()
       .changeDefaultPropertyInclusion(include ->
         include.withValueInclusion(JsonInclude.Include.NON_NULL)

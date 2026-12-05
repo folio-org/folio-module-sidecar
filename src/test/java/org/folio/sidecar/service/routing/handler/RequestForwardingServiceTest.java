@@ -31,7 +31,6 @@ import io.vertx.core.http.HttpClientRequest;
 import io.vertx.core.http.HttpClientResponse;
 import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.http.HttpServerResponse;
-import io.vertx.core.http.impl.headers.HeadersMultiMap;
 import io.vertx.ext.web.RoutingContext;
 import io.vertx.ext.web.client.HttpRequest;
 import io.vertx.ext.web.client.HttpResponse;
@@ -631,7 +630,7 @@ class RequestForwardingServiceTest {
   }
 
   private static MultiMap requestHeaders() {
-    return new HeadersMultiMap()
+    return MultiMap.caseInsensitiveMultiMap()
       .add(CONTENT_TYPE, APPLICATION_JSON)
       .add(USER_AGENT, "test-agent")
       .add("priORity", "u=4, i")
@@ -640,13 +639,13 @@ class RequestForwardingServiceTest {
   }
 
   private static MultiMap responseHeaders() {
-    return new HeadersMultiMap()
+    return MultiMap.caseInsensitiveMultiMap()
       .add(CONTENT_TYPE, APPLICATION_JSON)
       .add("tst-header", "tst-value");
   }
 
   private static MultiMap requestParams() {
-    return new HeadersMultiMap()
+    return MultiMap.caseInsensitiveMultiMap()
       .add("query", "name==test")
       .add("offset", "10")
       .add("size", "50");

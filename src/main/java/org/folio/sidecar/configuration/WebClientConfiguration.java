@@ -4,6 +4,7 @@ import static java.lang.String.format;
 
 import io.vertx.core.Vertx;
 import io.vertx.core.http.HttpClient;
+import io.vertx.core.http.PoolOptions;
 import io.vertx.core.net.KeyStoreOptions;
 import io.vertx.ext.web.client.WebClient;
 import io.vertx.ext.web.client.WebClientOptions;
@@ -16,6 +17,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.folio.sidecar.configuration.properties.WebClientConfig;
+import org.folio.sidecar.configuration.properties.WebClientConfig.PoolSettings;
 import org.folio.sidecar.configuration.properties.WebClientConfig.TlsSettings;
 import org.folio.sidecar.configuration.properties.WebClientConfig.WebClientSettings;
 
@@ -89,18 +91,18 @@ public class WebClientConfiguration {
 
   private WebClient createWebClient(WebClientSettings settings, Vertx vertx) {
     var options = populateOptionsFrom(settings);
-    return WebClient.create(vertx, options);
+    return WebClient.create(vertx, options, createPoolOptions(settings.pool()));
   }
 
   private HttpClient createHttpClient(WebClientSettings settings, Vertx vertx) {
     var options = populateOptionsFrom(settings);
-    return vertx.createHttpClient(options);
+    return vertx.createHttpClient(options, createPoolOptions(settings.pool()));
   }
 
   private WebClientOptions populateOptionsFrom(WebClientSettings settings) {
     var result = createWebOptions(settings);
     log.info("Creating web client with options: clientName = {}, options = {}", settings::name,
-      () -> optionsToString(result));
+      () -> optionsToString(result, createPoolOptions(settings.pool())));
 
     var tls = settings.tls();
     if (tls.enabled()) {
@@ -120,13 +122,16 @@ public class WebClientConfiguration {
       .setKeepAliveTimeout(settings.timeout().keepAlive())
       .setIdleTimeout(settings.timeout().idle())
       .setReadIdleTimeout(settings.timeout().readIdle())
-      .setWriteIdleTimeout(settings.timeout().writeIdle())
-      // pool settings
-      .setMaxPoolSize(settings.pool().maxSize())
-      .setHttp2MaxPoolSize(settings.pool().maxSizeHttp2())
-      .setPoolCleanerPeriod(settings.pool().cleanerPeriod())
-      .setPoolEventLoopSize(settings.pool().eventLoopSize())
-      .setMaxWaitQueueSize(settings.pool().maxWaitQueueSize());
+      .setWriteIdleTimeout(settings.timeout().writeIdle());
+  }
+
+  private static PoolOptions createPoolOptions(PoolSettings pool) {
+    return new PoolOptions()
+      .setHttp1MaxSize(pool.maxSize())
+      .setHttp2MaxSize(pool.maxSizeHttp2())
+      .setCleanerPeriod(pool.cleanerPeriod())
+      .setEventLoopSize(pool.eventLoopSize())
+      .setMaxWaitQueueSize(pool.maxWaitQueueSize());
   }
 
   private static void configureTls(WebClientOptions result, TlsSettings tls, String clientName) {
@@ -158,7 +163,7 @@ public class WebClientConfiguration {
       .setProvider(getRequired(tls.trustStoreProvider(), "trust-store-provider", clientName));
   }
 
-  private static String optionsToString(WebClientOptions result) {
+  private static String optionsToString(WebClientOptions result, PoolOptions pool) {
     return new ToStringBuilder(result)
       .append("isDecompressionSupported", result.isDecompressionSupported())
       .append("connectTimeout", result.getConnectTimeout())
@@ -166,11 +171,11 @@ public class WebClientConfiguration {
       .append("idleTimeout", result.getIdleTimeout())
       .append("readIdleTimeout", result.getReadIdleTimeout())
       .append("writeIdleTimeout", result.getWriteIdleTimeout())
-      .append("maxPoolSize", result.getMaxPoolSize())
-      .append("http2MaxPoolSize", result.getHttp2MaxPoolSize())
-      .append("poolCleanerPeriod", result.getPoolCleanerPeriod())
-      .append("poolEventLoopSize", result.getPoolEventLoopSize())
-      .append("maxWaitQueueSize", result.getMaxWaitQueueSize())
+      .append("maxPoolSize", pool.getHttp1MaxSize())
+      .append("http2MaxPoolSize", pool.getHttp2MaxSize())
+      .append("poolCleanerPeriod", pool.getCleanerPeriod())
+      .append("poolEventLoopSize", pool.getEventLoopSize())
+      .append("maxWaitQueueSize", pool.getMaxWaitQueueSize())
       .toString();
   }
 

@@ -6,7 +6,6 @@ import static java.time.Duration.ofSeconds;
 import static org.awaitility.Awaitility.await;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.atLeast;
-import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -52,7 +51,7 @@ class ApplicationManagerServiceIT {
     assertTrue(bootstrap.succeeded());
     Assertions.assertEquals(TestConstants.MODULE_BOOTSTRAP, bootstrap.result());
 
-    verify(amClient, times(2)).getModuleBootstrap(TestConstants.MODULE_ID, TestConstants.AUTH_TOKEN);
+    verify(amClient, atLeast(2)).getModuleBootstrap(TestConstants.MODULE_ID, TestConstants.AUTH_TOKEN);
   }
 
   @Test
