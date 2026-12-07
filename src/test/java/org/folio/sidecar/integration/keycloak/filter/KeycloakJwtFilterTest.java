@@ -28,7 +28,6 @@ import io.smallrye.jwt.auth.principal.ParseException;
 import io.vertx.core.Future;
 import io.vertx.core.MultiMap;
 import io.vertx.core.http.HttpServerRequest;
-import io.vertx.core.http.impl.headers.HeadersMultiMap;
 import io.vertx.ext.web.RoutingContext;
 import jakarta.ws.rs.BadRequestException;
 import java.util.Collections;
@@ -427,7 +426,7 @@ class KeycloakJwtFilterTest extends AbstractFilterTest {
   }
 
   private static MultiMap headers(Map<String, String> headers) {
-    var entries = new HeadersMultiMap();
+    var entries = MultiMap.caseInsensitiveMultiMap();
     entries.addAll(headers);
     return entries;
   }

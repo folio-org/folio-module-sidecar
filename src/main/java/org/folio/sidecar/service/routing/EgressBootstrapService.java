@@ -9,7 +9,6 @@ import io.smallrye.faulttolerance.api.TypedGuard;
 import io.vertx.core.Future;
 import io.vertx.core.Promise;
 import io.vertx.core.Vertx;
-import io.vertx.core.impl.ConcurrentHashSet;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.util.TypeLiteral;
@@ -76,7 +75,7 @@ public class EgressBootstrapService {
   /**
    * Tenants that have a table bound.
    */
-  private final Set<String> tenants = new ConcurrentHashSet<>();
+  private final Set<String> tenants = ConcurrentHashMap.newKeySet();
   /**
    * Bootstrap calls in flight, by application-set key, so concurrent builds of one set share one call.
    */
@@ -84,7 +83,7 @@ public class EgressBootstrapService {
   /**
    * Tenants whose build is queued or running.
    */
-  private final Set<String> buildingTenants = new ConcurrentHashSet<>();
+  private final Set<String> buildingTenants = ConcurrentHashMap.newKeySet();
   /**
    * Limits concurrent table builds. It is created once for the service's lifetime: a guard built per call
    * would limit nothing.

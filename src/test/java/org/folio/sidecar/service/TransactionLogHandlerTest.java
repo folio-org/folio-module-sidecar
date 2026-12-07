@@ -5,13 +5,13 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import io.vertx.core.MultiMap;
 import io.vertx.core.http.HttpClientRequest;
 import io.vertx.core.http.HttpClientResponse;
 import io.vertx.core.http.HttpHeaders;
 import io.vertx.core.http.HttpMethod;
 import io.vertx.core.http.HttpServerRequest;
 import io.vertx.core.http.HttpVersion;
-import io.vertx.core.http.impl.headers.HeadersMultiMap;
 import io.vertx.core.net.SocketAddress;
 import io.vertx.ext.web.RoutingContext;
 import org.apache.logging.log4j.ThreadContext;
@@ -69,7 +69,7 @@ class TransactionLogHandlerTest {
     when(httpServerRequest.getHeader(OkapiHeaders.USER_ID)).thenReturn("user-123");
 
     final var httpClientRequest = mock(HttpClientRequest.class);
-    final var requestHeaders = new HeadersMultiMap();
+    final var requestHeaders = MultiMap.caseInsensitiveMultiMap();
     requestHeaders.add(OkapiHeaders.REQUEST_ID, "12345/foo");
     when(httpClientRequest.headers()).thenReturn(requestHeaders);
 
@@ -111,7 +111,7 @@ class TransactionLogHandlerTest {
     when(httpServerRequest.version()).thenReturn(HttpVersion.HTTP_1_1);
 
     final var httpClientRequest = mock(HttpClientRequest.class);
-    final var requestHeaders = new HeadersMultiMap();
+    final var requestHeaders = MultiMap.caseInsensitiveMultiMap();
     requestHeaders.add(OkapiHeaders.REQUEST_ID, "67890/test");
     when(httpClientRequest.headers()).thenReturn(requestHeaders);
 
@@ -156,7 +156,7 @@ class TransactionLogHandlerTest {
     when(httpServerRequest.getHeader(OkapiHeaders.USER_ID)).thenReturn(null);
 
     final var httpClientRequest = mock(HttpClientRequest.class);
-    final var requestHeaders = new HeadersMultiMap();
+    final var requestHeaders = MultiMap.caseInsensitiveMultiMap();
     requestHeaders.add(OkapiHeaders.REQUEST_ID, "00000/api");
     when(httpClientRequest.headers()).thenReturn(requestHeaders);
 
@@ -202,7 +202,7 @@ class TransactionLogHandlerTest {
     when(httpServerRequest.getHeader(OkapiHeaders.USER_ID)).thenReturn(null);
 
     final var httpClientRequest = mock(HttpClientRequest.class);
-    final var requestHeaders = new HeadersMultiMap();
+    final var requestHeaders = MultiMap.caseInsensitiveMultiMap();
     requestHeaders.add(OkapiHeaders.REQUEST_ID, "99999/resources");
     when(httpClientRequest.headers()).thenReturn(requestHeaders);
 

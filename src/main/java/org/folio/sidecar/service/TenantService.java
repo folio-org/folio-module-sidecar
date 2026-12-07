@@ -7,12 +7,12 @@ import static org.apache.commons.lang3.StringUtils.isEmpty;
 import io.quarkus.scheduler.Scheduled;
 import io.vertx.core.Future;
 import io.vertx.core.Promise;
-import io.vertx.core.impl.ConcurrentHashSet;
 import io.vertx.mutiny.core.eventbus.EventBus;
 import jakarta.enterprise.context.ApplicationScoped;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.log4j.Log4j2;
@@ -41,7 +41,7 @@ public class TenantService {
   private final TenantEntitlementClient tenantEntitlementClient;
   private final ModuleProperties moduleProperties;
   private final EventBus eventBus;
-  private final Set<String> enabledTenants = new ConcurrentHashSet<>();
+  private final Set<String> enabledTenants = ConcurrentHashMap.newKeySet();
   private final AtomicBoolean canExecuteTenantsAndEntitlementsTask = new AtomicBoolean(false);
 
   private Promise<Void> initPromise = Promise.promise();

@@ -5,9 +5,9 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import io.vertx.core.MultiMap;
 import io.vertx.core.http.HttpMethod;
 import io.vertx.core.http.HttpServerRequest;
-import io.vertx.core.http.impl.headers.HeadersMultiMap;
 import io.vertx.ext.web.RoutingContext;
 import java.util.List;
 import java.util.Map;
@@ -150,7 +150,7 @@ class RoutingUtilsTest {
     when(request.method()).thenReturn(HttpMethod.GET);
     when(request.path()).thenReturn("/foo/entities");
     when(request.getHeader(OkapiHeaders.REQUEST_ID)).thenReturn(requestId);
-    var headersMap = new HeadersMultiMap();
+    var headersMap = MultiMap.caseInsensitiveMultiMap();
     when(request.headers()).thenReturn(headersMap);
     if (headers != null) {
       for (Map.Entry<String, String> header : headers.entrySet()) {
