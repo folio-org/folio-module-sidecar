@@ -22,17 +22,23 @@ public class GatewayRoutingLookup implements RoutingLookup {
 
   @Override
   public Future<Optional<ScRoutingEntry>> lookupRoute(String path, RoutingContext rc) {
-    var request = rc.request();
-    var moduleIdHeader = request.getHeader(OkapiHeaders.MODULE_ID);
+    var moduleIdHeader = rc.request().getHeader(OkapiHeaders.MODULE_ID);
 
     log.warn("Egress routing entry was not found for the request's path. Forwarding request to the Gateway: "
         + "moduleId = {}, path = {}, destination = {}, x-okapi-module-id = {}",
       sidecarProperties.getName(), path, gatewayDestination, moduleIdHeader);
 
-    var result = isBlank(moduleIdHeader)
-        ? Optional.of(gatewayRoutingEntry(gatewayDestination))
-        : Optional.of(gatewayRoutingEntry(gatewayDestination, moduleIdHeader));
+    return succeededFuture(Optional.of(buildGatewayEntry(moduleIdHeader)));
+  }
 
-    return succeededFuture(result);
+  /**
+   * Creates a routing entry that forwards a request to the Gateway, without logging.
+   *
+   * @param moduleIdHeader - value of the {@code x-okapi-module-id} header, may be blank
+   */
+  protected ScRoutingEntry buildGatewayEntry(String moduleIdHeader) {
+    return isBlank(moduleIdHeader)
+      ? gatewayRoutingEntry(gatewayDestination)
+      : gatewayRoutingEntry(gatewayDestination, moduleIdHeader);
   }
 }

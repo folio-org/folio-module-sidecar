@@ -275,6 +275,11 @@ public class RoutingUtils {
     return !StringUtils.isBlank(headerValue) && (!ensureNonNullValue || !headerValue.trim().equalsIgnoreCase("null"));
   }
 
+  public static boolean hasHeaderWithValueIgnoreCase(
+    RoutingContext rc, String header, String expectedValue) {
+    return expectedValue.equalsIgnoreCase(rc.request().getHeader(header));
+  }
+
   public static void setUserIdHeader(RoutingContext rc, String userId) {
     rc.request().headers().set(USER_ID, userId);
   }

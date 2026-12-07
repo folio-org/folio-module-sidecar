@@ -191,4 +191,10 @@ public class OkapiHeaders {
    * The name of the internal Okapi module. Version will be copied from software version.
    */
   public static final String OKAPI_MODULE = "okapi";
+
+  /**
+   * X-Okapi-Egress-Use-Gateway. When {@code true} on an egress request, the sidecar routes it through the Gateway
+   * instead of the local egress routes. Removed by the sidecar before the request is forwarded to the Gateway.
+   */
+  public static final String EGRESS_USE_GATEWAY = "X-Okapi-Egress-Use-Gateway";
 }

@@ -3,6 +3,7 @@ package org.folio.sidecar.service.routing.handler;
 import static io.netty.handler.codec.http.HttpResponseStatus.UNAUTHORIZED;
 import static jakarta.ws.rs.core.HttpHeaders.USER_AGENT;
 import static java.lang.String.format;
+import static org.folio.sidecar.integration.okapi.OkapiHeaders.EGRESS_USE_GATEWAY;
 import static org.folio.sidecar.integration.okapi.OkapiHeaders.REQUEST_ID;
 import static org.folio.sidecar.utils.RoutingUtils.FORWARDING_STAGE;
 import static org.folio.sidecar.utils.RoutingUtils.dumpUri;
@@ -88,13 +89,17 @@ public class RequestForwardingService {
   }
 
   /**
-   * Forwards outgoing (egress) request to Gateway under HTTPS if TLS is enabled.
+   * Removes {@link org.folio.sidecar.integration.okapi.OkapiHeaders#EGRESS_USE_GATEWAY} (if exists)
+   * and forwards outgoing (egress) request to Gateway under HTTPS if TLS is enabled.
    *
    * @param rc      - {@link RoutingContext} object to forward request
    * @param absUri  - absolute uri as {@link String} object
    */
   @SneakyThrows
   public Future<Void> forwardToGateway(RoutingContext rc, String absUri) {
+    // The Gateway must not honor the header beyond the first hop
+    rc.request().headers().remove(EGRESS_USE_GATEWAY);
+
     if (webClientConfig.gateway().tls().enabled()) {
       absUri = toHttpsUri(absUri);
     }
