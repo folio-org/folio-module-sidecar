@@ -58,11 +58,6 @@ public class RoutingUtils {
   public static final String FORWARDING_STAGE = "RequestForwarding";
 
   /**
-   * Header indicating that an egress request should be routed through the gateway.
-   */
-  public static final String EGRESS_USE_GATEWAY_HEADER = "x-okapi-egress-use-gateway";
-
-  /**
    * Key of the request start time in the context, written by {@code ScRequestHandler} and reported by the transaction
    * log as {@code rt}.
    */
@@ -280,7 +275,7 @@ public class RoutingUtils {
     return !StringUtils.isBlank(headerValue) && (!ensureNonNullValue || !headerValue.trim().equalsIgnoreCase("null"));
   }
 
-  public static boolean hasHeaderWithExactValue(
+  public static boolean hasHeaderWithValueIgnoreCase(
     RoutingContext rc, String header, String expectedValue) {
     return expectedValue.equalsIgnoreCase(rc.request().getHeader(header));
   }

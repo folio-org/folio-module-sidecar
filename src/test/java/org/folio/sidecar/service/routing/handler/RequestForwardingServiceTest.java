@@ -10,6 +10,7 @@ import static jakarta.ws.rs.core.MediaType.APPLICATION_JSON;
 import static org.apache.commons.lang3.BooleanUtils.isTrue;
 import static org.apache.http.HttpStatus.SC_OK;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.folio.sidecar.integration.okapi.OkapiHeaders.EGRESS_USE_GATEWAY;
 import static org.folio.sidecar.utils.RoutingUtils.FORWARDING_STAGE;
 import static org.folio.sidecar.utils.RoutingUtils.REQUEST_STAGE_KEY;
 import static org.mockito.ArgumentMatchers.any;
@@ -49,6 +50,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Captor;
 import org.mockito.InjectMocks;
@@ -393,6 +395,34 @@ class RequestForwardingServiceTest {
 
     // Verify urt (upstream response time) is set when response body is fully received
     verify(routingContext).put(eq("urt"), any(Long.class));
+  }
+
+  @ParameterizedTest
+  @ValueSource(strings = {"true", "false"})
+  void forwardToGateway_positive_removesEgressUseGatewayHeader(String headerValue) {
+    var gatewaySettingsMock = mock(WebClientConfig.WebClientSettings.class);
+    when(webClientConfig.gateway()).thenReturn(gatewaySettingsMock);
+
+    var gatewayTlsMock = mock(WebClientConfig.TlsSettings.class);
+    when(gatewaySettingsMock.tls()).thenReturn(gatewayTlsMock);
+    when(gatewayTlsMock.enabled()).thenReturn(true);
+
+    var routingContext = mock(RoutingContext.class);
+    var request = mock(HttpServerRequest.class);
+    var requestHeaders = requestHeaders().add(EGRESS_USE_GATEWAY, headerValue);
+    when(routingContext.request()).thenReturn(request);
+    when(request.method()).thenReturn(POST);
+    when(request.params()).thenReturn(requestParams());
+    when(request.headers()).thenReturn(requestHeaders);
+    // the request to the gateway fails to keep the test focused on the header removal
+    when(httpClient.request(argThat(options -> POST == options.getMethod())))
+      .thenReturn(failedFuture(new RuntimeException("Unknown error")));
+
+    var result = service.forwardToGateway(routingContext, absoluteUrl);
+
+    assertThat(result.failed()).isTrue();
+    assertThat(requestHeaders.contains(EGRESS_USE_GATEWAY)).isFalse();
+    assertThat(requestHeaders.get(OkapiHeaders.TENANT)).isEqualTo(TestConstants.TENANT_ID);
   }
 
   @Test

@@ -540,23 +540,44 @@ The sidecar cannot transparently retry egress requests for two reasons:
 
 ## Gateway Header Routing: Behavior and Limitations
 
+A module can ask its sidecar to send an egress request through the gateway (Kong) instead of directly to the target
+sidecar by setting the `x-okapi-egress-use-gateway: true` header on that request. The gateway routes using the
+tenant's current entitlement, so the call reaches the right provider even when the sidecar's cached view is stale,
+for example during an upgrade.
+
+**Requirements**
+
+- `routing.forward-to-gateway.enabled` must be `true` (env `SIDECAR_FORWARD_UNKNOWN_REQUESTS`). It defaults to
+  `false`, unless `SIDECAR_TENANT_SCOPED_ROUTING_ENABLED` is set. With the flag off the header is ignored and is
+  **not** removed, so it is forwarded to the target sidecar and module.
+- The gateway URL is taken from `routing.forward-to-gateway.destination` (env
+  `SIDECAR_FORWARD_UNKNOWN_REQUESTS_DESTINATION`).
+
+**Routing scope**
+
+- The header applies to one hop. The sidecar removes it before forwarding to the gateway, so the target never sees it.
+  The same removal applies to requests that reach the gateway through the unknown-route fallback.
+- The sidecar only reads the header on the egress request it receives from the module. If the module copies the
+  headers of its incoming request onto its own outgoing calls, every one of those calls is sent through the gateway,
+  not only the first.
+- The header is only honored for the value `true` (case-insensitive). Other values do not affect routing.
+- Requests that match a route of the module itself (ingress) are not affected.
+- The header takes priority over local egress routes, including tenant-scoped routes. Because the request is not
+  matched against a local egress route, no desired module permissions are added to it.
+
 **Mixed-version compatibility**
 
-When a request passes through an older sidecar version, the x-okapi-egress-use-gateway header
-is not stripped and may propagate one additional hop beyond its intended destination. This
-behavior is accepted because Kong is updated before the module makes its own tenant API call.
-Consequently, only additional calls are routed through Kong, without changing the intended
-routing behavior.
+A sidecar that does not know the header (an older version, or one with the flag off) routes the request normally
+and does not remove the header. The header then reaches the target module. If that module copies it onto its own
+calls and their sidecars support the header, those calls are also sent through the gateway. This only adds
+gateway hops and does not change which module is called.
 
-**Routing scope and entitlement checks**
+**Authorization and entitlement checks**
 
-The gateway header routing applies only to the initial egress request. In an A → B → C call
-chain, the B → C request uses normal sidecar routing rather than being forced through Kong.
-
-The sidecar's entitlement check remains the authorization safeguard. If a tenant check fails,
-the sidecar re-fetches entitlement information and retries the check. This mechanism provides
-a safety net, subject to the limitations described in A8: 
-https://folio-org.atlassian.net/wiki/spaces/FOLIJET/pages/2463694893/Entitlement+Sequencing+Event+Gating+and+Entitlement-Time+Routing.
+The calling sidecar does not check tenant entitlement for a header-routed request. The gateway and the target
+sidecar's ingress filters do. If a tenant check fails there, the sidecar re-fetches entitlement information and
+retries the check. This is a safety net, subject to the limitations described in
+[Entitlement Sequencing, Event Gating and Entitlement-Time Routing (A8)](https://folio-org.atlassian.net/wiki/spaces/FOLIJET/pages/2463694893/Entitlement+Sequencing+Event+Gating+and+Entitlement-Time+Routing).
 
 ## Module Entitlement Endpoint
 
