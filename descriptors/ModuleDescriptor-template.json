@@ -1,7 +1,6 @@
 {
   "id": "@artifactId@-@version@",
   "name": "FOLIO Module Sidecar",
-  "description": "Transparent HTTP proxy and tenant lifecycle consumer deployed alongside FOLIO modules",
   "requires": [
     {
       "id": "module-bootstraps",
