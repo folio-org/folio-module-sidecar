@@ -522,8 +522,10 @@
           ${native.march},\
           --initialize-at-run-time=org.apache.http.impl.auth.NTLMEngineImpl,\
           --initialize-at-run-time=com.bettercloud.vault.rest.Rest,\
+          --initialize-at-run-time=io.smallrye.faulttolerance.api.SpiAccess$Holder,\
           -H:ReflectionConfigurationFiles=reflection-config.json
         </quarkus.native.additional-build-args>
+        <quarkus.native.resources.includes>META-INF/services/io.smallrye.faulttolerance.api.Spi</quarkus.native.resources.includes>
         <quarkus.native.enabled>true</quarkus.native.enabled>
         <quarkus.package.jar.enabled>false</quarkus.package.jar.enabled>
       </properties>
