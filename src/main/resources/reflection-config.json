@@ -36,6 +36,11 @@
     "allPublicFields": true
   },
   {
+    "name": "io.smallrye.faulttolerance.CdiSpi",
+    "allDeclaredConstructors" : true,
+    "allPublicConstructors" : true
+  },
+  {
     "name": "software.amazon.awssdk.http.urlconnection.UrlConnectionHttpClient",
     "allDeclaredConstructors" : true,
     "allPublicConstructors" : true,
